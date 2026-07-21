@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Wedding — Alex & Jordan</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        blush: {
+                            50: '#FEFAF8',
+                            100: '#FBF0EC',
+                            200: '#F4DEDA',
+                            300: '#E9C6C4',
+                        },
+                        dusk: {
+                            50:  '#F8EDEF',
+                            100: '#EFD9DD',
+                            200: '#DDB3BB',
+                            300: '#C98D99',
+                            400: '#B97A82',
+                            500: '#9C5B6C',
+                            600: '#7D4457',
+                            700: '#5B3A52',
+                            800: '#3D2A3C',
+                            900: '#2B2033',
+                        },
+                        gold: {
+                            300: '#E6D3A8',
+                            400: '#D8BE93',
+                            500: '#C9A876',
+                            600: '#AD8A57',
+                        },
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Jost"', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        [x-cloak] { display: none !important; }
+
+        :root {
+            --bg: #FEFAF8;
+            --text: #3D2A3C;
+            --accent: #9C5B6C;
+        }
+
+        body {
+            font-family: 'Jost', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        .serif { font-family: 'Cormorant Garamond', serif; }
+
+        ::selection { background: #DDB3BB; color: #2B2033; }
+
+        /* Signature: the dusk-sky gradient. Deep violet night fading through
+           mauve into a rose horizon — used anywhere the page needs to feel
+           like the "golden hour into evening" moment the couple is getting married in. */
+        .dusk-sky {
+            background: linear-gradient(180deg, #2B2033 0%, #4B2F45 38%, #7D4457 68%, #B97A82 100%);
+        }
+        .dusk-sky-soft {
+            background: linear-gradient(180deg, #3D2A3C 0%, #6B3F52 55%, #B97A82 100%);
+        }
+        .dusk-rule {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #C98D99, transparent);
+        }
+        .dusk-rule-v {
+            width: 1px;
+            background: linear-gradient(180deg, transparent, #C98D99, transparent);
+        }
+        .dusk-glow {
+            background: radial-gradient(60% 50% at 50% 100%, rgba(201,141,153,0.35) 0%, rgba(43,32,51,0) 100%);
+        }
+
+        .img-wrap {
+            overflow: hidden;
+            background: #F4DEDA;
+            position: relative;
+            width: 100%;
+        }
+        .img-wrap img {
+            transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+        .img-wrap:hover img { transform: scale(1.045); }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #FBF0EC; }
+        ::-webkit-scrollbar-thumb { background: #9C5B6C; }
+
+        a:focus-visible, button:focus-visible {
+            outline: 2px solid #9C5B6C;
+            outline-offset: 3px;
+        }
+
+        @keyframes drift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .hero-sky {
+            background: linear-gradient(120deg, #2B2033, #5B3A52, #B97A82, #5B3A52, #2B2033);
+            background-size: 300% 300%;
+            animation: drift 22s ease-in-out infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero-sky { animation: none; }
+            .img-wrap img { transition: none; }
+            * { scroll-behavior: auto !important; }
+        }
+
+        .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.9s ease, transform 0.9s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body x-data="editorialTheme()" x-init="init()" class="antialiased">
+
+    <!-- ================= NAVBAR ================= -->
+    <nav :class="scrolled ? 'bg-blush-50/95 backdrop-blur-md py-4 border-b border-blush-200' : 'bg-transparent py-6 md:py-8'"
+         class="fixed top-0 left-0 w-full z-50 px-6 md:px-12 flex justify-between items-center transition-all duration-500">
+        <a href="#" class="serif italic text-2xl md:text-3xl font-semibold tracking-tight text-dusk-800">
+            <span x-text="config.groomInitials"></span>
+            <span class="text-dusk-300 mx-1">&</span>
+            <span x-text="config.brideInitials"></span>
+        </a>
+
+        <!-- Desktop Menu -->
+        <div class="hidden lg:flex gap-7 text-[10px] uppercase tracking-[0.3em] font-medium text-dusk-600">
+            <a href="#story" class="hover:text-dusk-900 transition-colors">Story</a>
+            <a href="#timeline" class="hover:text-dusk-900 transition-colors">Schedule</a>
+            <a href="#event" class="hover:text-dusk-900 transition-colors">Details</a>
+            <a href="#attire" class="hover:text-dusk-900 transition-colors">Attire</a>
+            <a href="#entourage" class="hover:text-dusk-900 transition-colors">Party</a>
+            <a href="#gallery" class="hover:text-dusk-900 transition-colors">Gallery</a>
+            <a href="#travel" class="hover:text-dusk-900 transition-colors">Travel</a>
+            <a href="#registry" class="hover:text-dusk-900 transition-colors">Registry</a>
+            <a href="#faq" class="hover:text-dusk-900 transition-colors">FAQ</a>
+            <a href="#rsvp" class="text-[var(--accent)] font-semibold">RSVP</a>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button @click="mobileMenu = !mobileMenu" class="lg:hidden text-[10px] uppercase tracking-widest font-bold p-2 z-[60] relative text-dusk-800">
+            <span x-text="mobileMenu ? 'CLOSE' : 'MENU'"></span>
+        </button>
+    </nav>
+
+    <!-- MOBILE MENU OVERLAY -->
+    <div x-show="mobileMenu"
+         x-cloak
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 translate-y-[-100%]"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 translate-y-[-100%]"
+         class="fixed inset-0 bg-blush-50 z-50 pt-28 px-8 flex flex-col gap-4 serif text-3xl md:text-4xl overflow-y-auto text-dusk-900">
+        <a @click="mobileMenu = false" href="#story">The Story</a>
+        <a @click="mobileMenu = false" href="#timeline">The Schedule</a>
+        <a @click="mobileMenu = false" href="#event">Event Details</a>
+        <a @click="mobileMenu = false" href="#attire">Attire Guide</a>
+        <a @click="mobileMenu = false" href="#entourage">Wedding Party</a>
+        <a @click="mobileMenu = false" href="#gallery">Gallery</a>
+        <a @click="mobileMenu = false" href="#travel">Travel & Stay</a>
+        <a @click="mobileMenu = false" href="#registry">Registry</a>
+        <a @click="mobileMenu = false" href="#faq">FAQs</a>
+        <a @click="mobileMenu = false" href="#rsvp" class="text-[var(--accent)] italic font-semibold">RSVP</a>
+    </div>
+
+    <!-- ================= HERO ================= -->
+    <header class="relative min-h-screen flex flex-col justify-between pt-32 pb-12 px-6 md:px-12 overflow-hidden hero-sky">
+
+        <!-- soft glow near horizon -->
+        <div class="absolute inset-0 dusk-glow pointer-events-none"></div>
+
+        <!-- fine texture / vignette -->
+        <div class="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,rgba(0,0,0,0)_0%,rgba(0,0,0,0.25)_100%)] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto w-full flex flex-col justify-between h-full flex-grow relative z-10">
+            <div class="reveal visible">
+                <p class="text-[10px] uppercase tracking-[0.5em] text-blush-200/80 mb-6">Together with their families</p>
+                <h1 class="serif text-6xl sm:text-8xl md:text-[10.5rem] lg:text-[12rem] tracking-tight leading-[0.85] uppercase relative text-blush-50">
+                    <span x-text="config.groomFirstName"></span><br>
+                    <span class="italic lowercase font-light text-gold-400 md:ml-32">&</span>
+                    <span x-text="config.brideFirstName"></span>
+                </h1>
+            </div>
+
+            <!-- COUNTDOWN BAR -->
+            <div class="border-y border-blush-100/30 py-6 my-12 grid grid-cols-2 md:grid-cols-4 gap-4 text-center reveal visible backdrop-blur-[2px] bg-white/5" style="transition-delay: 0.3s">
+                <div class="border-r border-blush-100/30 last:border-none">
+                    <span class="serif text-3xl md:text-4xl block text-blush-50" x-text="timeLeft.days"></span>
+                    <span class="text-[9px] uppercase tracking-[0.3em] text-blush-200/70">Days</span>
+                </div>
+                <div class="border-r border-blush-100/30 last:border-none">
+                    <span class="serif text-3xl md:text-4xl block text-blush-50" x-text="timeLeft.hours"></span>
+                    <span class="text-[9px] uppercase tracking-[0.3em] text-blush-200/70">Hours</span>
+                </div>
+                <div class="border-r border-blush-100/30 last:border-none">
+                    <span class="serif text-3xl md:text-4xl block text-blush-50" x-text="timeLeft.minutes"></span>
+                    <span class="text-[9px] uppercase tracking-[0.3em] text-blush-200/70">Minutes</span>
+                </div>
+                <div>
+                    <span class="serif text-3xl md:text-4xl block text-gold-400" x-text="timeLeft.seconds"></span>
+                    <span class="text-[9px] uppercase tracking-[0.3em] text-blush-200/70">Seconds</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 text-xs uppercase tracking-[0.3em] text-blush-200/80 reveal visible" style="transition-delay: 0.5s">
+                <span x-text="config.fullDate"></span>
+                <span x-text="config.cityState"></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= THE STORY ================= -->
+    <section id="story" class="py-20 md:py-28 px-6 md:px-12 max-w-7xl mx-auto">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+            <div class="lg:col-span-5 space-y-6">
+                <p class="text-[10px] uppercase tracking-[0.4em] text-dusk-500 font-semibold">How we got here</p>
+                <h2 class="serif text-4xl md:text-6xl lg:text-7xl leading-tight text-dusk-900">A Story of <br><span class="italic font-light text-dusk-500">Serendipity</span></h2>
+                <div class="space-y-4 md:space-y-6 pt-2">
+                    <p class="text-dusk-700/80 font-light leading-relaxed text-sm md:text-base" x-text="config.storyText1"></p>
+                    <p class="text-dusk-700/80 font-light leading-relaxed text-sm md:text-base" x-text="config.storyText2"></p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 lg:pt-0">
+                <div class="img-wrap aspect-[3/4]">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1000&auto=format&fit=crop" alt="Editorial 1">
+                </div>
+                <div class="img-wrap aspect-[3/4] sm:mt-12 lg:mt-20">
+                    <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?q=80&w=1000&auto=format&fit=crop" alt="Editorial 2">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= DAY TIMELINE ================= -->
+    <section id="timeline" class="py-20 md:py-28 px-6 md:px-12 max-w-5xl mx-auto">
+        <div class="text-center max-w-xl mx-auto mb-16 space-y-4">
+            <p class="text-[10px] uppercase tracking-[0.4em] text-dusk-500 font-semibold">From vows to last dance</p>
+            <h2 class="serif text-4xl md:text-6xl text-dusk-900">The Day, <span class="italic font-light">Hour by Hour</span></h2>
+        </div>
+
+        <div class="relative">
+            <div class="dusk-rule-v absolute left-[27px] md:left-1/2 top-0 bottom-0 md:-translate-x-1/2"></div>
+            <div class="space-y-10 md:space-y-0">
+                <template x-for="(item, idx) in dayTimeline" :key="idx">
+                    <div class="relative md:grid md:grid-cols-2 md:gap-10 items-center pl-16 md:pl-0"
+                         :class="idx % 2 === 0 ? '' : ''">
+                        <div class="absolute left-0 md:left-1/2 md:-translate-x-1/2 top-1 w-14 h-14 rounded-full bg-blush-50 border border-dusk-200 flex items-center justify-center">
+                            <span class="serif italic text-sm text-dusk-500" x-text="item.time"></span>
+                        </div>
+                        <div :class="idx % 2 === 0 ? 'md:text-right md:pr-16' : 'md:col-start-2 md:pl-16'" class="pb-8 md:pb-16">
+                            <h3 class="serif text-2xl md:text-3xl text-dusk-900" x-text="item.title"></h3>
+                            <p class="text-dusk-700/70 text-sm font-light mt-1" x-text="item.detail"></p>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= CHURCH & VENUE ================= -->
+    <section id="event" class="py-20 md:py-32 dusk-sky text-blush-50 px-6 md:px-12">
+        <div class="max-w-7xl mx-auto space-y-12 md:space-y-16">
+            <div class="border-b border-blush-100/20 pb-6 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
+                <h2 class="serif text-4xl md:text-6xl lg:text-7xl">The Main <span class="italic font-light text-gold-400">Events</span></h2>
+                <span class="text-[10px] uppercase tracking-[0.3em] text-blush-200/70">Please be prompt</span>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-0 md:gap-12 divide-y md:divide-y-0 md:divide-x divide-blush-100/20">
+                <!-- CEREMONY -->
+                <div class="py-10 md:py-0 md:pr-12">
+                    <span class="text-[10px] uppercase tracking-[0.3em] text-gold-400 block font-bold mb-4">01 / The Vows</span>
+                    <h3 class="serif text-3xl md:text-4xl italic mb-4" x-text="config.churchName"></h3>
+                    <p class="text-blush-100/70 font-light text-sm leading-relaxed mb-8" x-text="config.churchAddress"></p>
+                    <div class="pt-4 flex flex-wrap justify-between items-center gap-4 text-[10px] uppercase tracking-widest text-blush-200/60 border-t border-blush-100/15">
+                        <span x-text="config.churchTime"></span>
+                        <a :href="config.churchMap" target="_blank" class="underline hover:text-white transition-colors">Google Maps &#8599;</a>
+                    </div>
+                </div>
+
+                <!-- RECEPTION -->
+                <div class="py-10 md:py-0 md:pl-12">
+                    <span class="text-[10px] uppercase tracking-[0.3em] text-gold-400 block font-bold mb-4">02 / The Celebration</span>
+                    <h3 class="serif text-3xl md:text-4xl italic mb-4" x-text="config.venueName"></h3>
+                    <p class="text-blush-100/70 font-light text-sm leading-relaxed mb-8" x-text="config.venueAddress"></p>
+                    <div class="pt-4 flex flex-wrap justify-between items-center gap-4 text-[10px] uppercase tracking-widest text-blush-200/60 border-t border-blush-100/15">
+                        <span x-text="config.venueTime"></span>
+                        <a :href="config.venueMap" target="_blank" class="underline hover:text-white transition-colors">Google Maps &#8599;</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hashtag / livestream strip -->
+            <div class="pt-10 border-t border-blush-100/20 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+                <div>
+                    <span class="text-[9px] uppercase tracking-[0.3em] text-blush-200/60 block mb-1">Share the day</span>
+                    <span class="serif italic text-2xl md:text-3xl text-gold-400" x-text="config.hashtag"></span>
+                </div>
+                <div class="text-left sm:text-right">
+                    <span class="text-[9px] uppercase tracking-[0.3em] text-blush-200/60 block mb-1">Can't make it in person?</span>
+                    <a :href="config.livestreamUrl" target="_blank" class="text-sm underline hover:text-gold-400 transition-colors">Join the livestream &#8599;</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= ATTIRE GUIDE ================= -->
+    <section id="attire" class="py-20 md:py-32 px-6 md:px-12 max-w-7xl mx-auto">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+            <div class="lg:col-span-5 space-y-6">
+                <span class="text-[10px] uppercase tracking-[0.4em] text-dusk-400">Dress Code</span>
+                <h2 class="serif text-4xl md:text-6xl leading-tight text-dusk-900">Black Tie <br><span class="italic font-light text-dusk-500">Preferred</span></h2>
+                <p class="text-dusk-700/80 font-light leading-relaxed text-sm md:text-base">
+                    We request that our guests join us in formal evening wear. Think sophisticated floor-length gowns, dark tailored tuxedos, or sharp formal suits — dressed for the last light of a summer evening.
+                </p>
+                <p class="text-dusk-700/60 font-light leading-relaxed text-xs md:text-sm">
+                    One kind request: please leave the deep rose and burgundy shades to the bride, so photos of the two of you against the palette below still pop.
+                </p>
+                <div class="pt-4 space-y-3">
+                    <span class="text-[10px] uppercase tracking-widest block text-dusk-400">Color Palette</span>
+                    <div class="flex flex-wrap gap-4 items-center">
+                        <div class="w-10 h-10 rounded-full bg-dusk-900 border border-blush-200" title="Twilight"></div>
+                        <div class="w-10 h-10 rounded-full bg-dusk-500 border border-blush-200" title="Dusk Rose"></div>
+                        <div class="w-10 h-10 rounded-full bg-dusk-300 border border-blush-200" title="Mauve"></div>
+                        <div class="w-10 h-10 rounded-full bg-gold-400 border border-blush-200" title="Champagne Gold"></div>
+                        <div class="w-10 h-10 rounded-full bg-blush-100 border border-blush-200" title="Alabaster"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 w-full img-wrap aspect-video lg:aspect-[16/9]">
+                <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=1200&auto=format&fit=crop" alt="Attire Guide">
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= ENTOURAGE ================= -->
+    <section id="entourage" class="py-20 md:py-32 px-6 md:px-12 max-w-7xl mx-auto border-t border-blush-200">
+        <div class="text-center max-w-2xl mx-auto mb-16 md:mb-24 space-y-4">
+            <p class="text-[10px] uppercase tracking-[0.4em] text-dusk-500 font-semibold">The Cast</p>
+            <h2 class="serif text-4xl md:text-6xl text-dusk-900">Wedding Party</h2>
+            <p class="text-dusk-700/60 font-light text-sm">The family and beloved friends standing by our side.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 md:gap-16 text-center md:text-left divide-y lg:divide-y-0 lg:divide-x divide-blush-200">
+            <div class="py-8 md:py-0 lg:pr-10">
+                <h4 class="text-[10px] uppercase tracking-[0.3em] font-semibold text-dusk-400 mb-6">Parents</h4>
+                <div class="space-y-8">
+                    <div>
+                        <p class="text-[9px] uppercase tracking-widest text-dusk-400 mb-2">Groom's</p>
+                        <div class="serif text-xl space-y-1 text-dusk-800" x-html="config.groomParents"></div>
+                    </div>
+                    <div>
+                        <p class="text-[9px] uppercase tracking-widest text-dusk-400 mb-2">Bride's</p>
+                        <div class="serif text-xl space-y-1 text-dusk-800" x-html="config.brideParents"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="py-8 md:py-0 lg:px-10">
+                <h4 class="text-[10px] uppercase tracking-[0.3em] font-semibold text-dusk-400 mb-6">Principal Sponsors</h4>
+                <div class="serif text-lg space-y-3 text-dusk-700 leading-relaxed" x-html="config.principalSponsors"></div>
+            </div>
+
+            <div class="py-8 md:py-0 lg:pl-10">
+                <h4 class="text-[10px] uppercase tracking-[0.3em] font-semibold text-dusk-400 mb-6">Bridal Party</h4>
+                <div class="space-y-6">
+                    <div>
+                        <p class="text-[9px] uppercase tracking-widest text-dusk-400 mb-1">Maid of Honor</p>
+                        <span class="serif text-2xl italic text-dusk-500" x-text="config.moh"></span>
+                    </div>
+                    <div>
+                        <p class="text-[9px] uppercase tracking-widest text-dusk-400 mb-1">Best Man</p>
+                        <span class="serif text-2xl italic text-dusk-500" x-text="config.bestMan"></span>
+                    </div>
+                    <div class="pt-4 border-t border-blush-200">
+                        <p class="text-[9px] uppercase tracking-widest text-dusk-400 mb-3">The Attendants</p>
+                        <div class="serif text-base space-y-1 text-dusk-700 leading-relaxed" x-html="config.weddingPartyList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= GALLERY ================= -->
+    <section id="gallery" class="py-20 md:py-32 bg-blush-100/60 px-6 md:px-12">
+        <div class="max-w-7xl mx-auto space-y-12">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end border-b border-blush-200 pb-6 gap-4">
+                <h2 class="serif text-4xl md:text-6xl text-dusk-900">Captured <span class="italic font-light text-dusk-500">Moments</span></h2>
+                <span class="text-[10px] uppercase tracking-[0.3em] text-dusk-400">Editorial visual diary</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="img-wrap aspect-[3/4]"><img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=800&auto=format&fit=crop" alt="Gallery moment 1"></div>
+                <div class="img-wrap aspect-[3/4] sm:mt-12"><img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?q=80&w=800&auto=format&fit=crop" alt="Gallery moment 2"></div>
+                <div class="img-wrap aspect-[3/4]"><img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=800&auto=format&fit=crop" alt="Gallery moment 3"></div>
+                <div class="img-wrap aspect-[4/3] sm:col-span-2"><img src="https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?q=80&w=1200&auto=format&fit=crop" alt="Gallery moment 4"></div>
+                <div class="img-wrap aspect-[3/4]"><img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?q=80&w=800&auto=format&fit=crop" alt="Gallery moment 5"></div>
+            </div>
+
+            <p class="text-center text-dusk-600/70 text-xs font-light pt-4">
+                Feel free to tag your own photos with <span class="italic" x-text="config.hashtag"></span> — we'll be collecting them all after the celebration.
+            </p>
+        </div>
+    </section>
+
+    <!-- ================= TRAVEL & STAY ================= -->
+    <section id="travel" class="py-20 md:py-32 px-6 md:px-12 max-w-7xl mx-auto border-t border-blush-200">
+        <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+            <p class="text-[10px] uppercase tracking-[0.4em] text-dusk-500 font-semibold">Getting here</p>
+            <h2 class="serif text-4xl md:text-6xl text-dusk-900">Travel <span class="italic font-light">& Accommodations</span></h2>
+            <p class="text-dusk-700/60 font-light text-sm" x-text="config.travelIntro"></p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <template x-for="(hotel, idx) in hotels" :key="idx">
+                <div class="p-8 border border-blush-200 bg-blush-50/60 space-y-4 hover:border-dusk-300 transition-colors">
+                    <span class="text-[9px] uppercase tracking-[0.3em] text-dusk-400" x-text="hotel.tag"></span>
+                    <h3 class="serif text-2xl text-dusk-900" x-text="hotel.name"></h3>
+                    <p class="text-dusk-700/70 text-xs font-light leading-relaxed" x-text="hotel.detail"></p>
+                    <a :href="hotel.link" target="_blank" class="text-[10px] uppercase tracking-widest text-dusk-500 underline hover:text-dusk-700">Book a room &#8599;</a>
+                </div>
+            </template>
+        </div>
+
+        <div class="mt-12 pt-8 border-t border-blush-200 flex flex-col sm:flex-row justify-between gap-6 text-xs text-dusk-700/70 font-light">
+            <p><span class="font-medium text-dusk-800">Nearest airport:</span> <span x-text="config.airport"></span></p>
+            <p><span class="font-medium text-dusk-800">Parking:</span> Complimentary valet at the reception venue from 5:00 PM.</p>
+        </div>
+    </section>
+
+    <!-- ================= REGISTRY ================= -->
+    <section id="registry" class="py-20 md:py-32 px-6 max-w-4xl mx-auto text-center space-y-10">
+        <div class="space-y-4">
+            <span class="text-[10px] uppercase tracking-[0.4em] text-dusk-400 block">Gifts</span>
+            <h2 class="serif text-4xl md:text-6xl text-dusk-900">With Thanks</h2>
+        </div>
+        <p class="text-dusk-700/80 font-light max-w-xl mx-auto leading-relaxed text-sm md:text-base px-4">
+            Your presence is our greatest gift. However, if you wish to celebrate our marriage with a gift, a monetary contribution to our future home would be warmly welcomed.
+        </p>
+
+        <div class="p-8 md:p-12 border border-blush-200 bg-blush-50/70 max-w-sm mx-auto space-y-4 shadow-sm">
+            <span class="text-[10px] uppercase tracking-[0.3em] font-semibold text-dusk-500 block">GCash Digital Transfer</span>
+            <div class="serif text-2xl md:text-3xl tracking-wider font-medium text-dusk-600" x-text="config.gcashNumber"></div>
+            <span class="text-[10px] text-dusk-400 block uppercase tracking-widest" x-text="'Acc: ' + config.gcashName"></span>
+        </div>
+    </section>
+
+    <!-- ================= FAQS ================= -->
+    <section id="faq" class="py-20 md:py-32 px-6 md:px-12 max-w-3xl mx-auto border-t border-blush-200">
+        <div class="text-center mb-12 md:mb-16">
+            <span class="text-[10px] uppercase tracking-[0.4em] text-dusk-500 font-semibold block mb-2">Need to know</span>
+            <h2 class="serif text-4xl md:text-5xl text-dusk-900">Common Questions</h2>
+        </div>
+
+        <div class="divide-y divide-blush-200 border-y border-blush-200">
+            <template x-for="(faq, idx) in faqs" :key="idx">
+                <div class="py-5 md:py-7">
+                    <button @click="openFaq === idx ? openFaq = null : openFaq = idx" class="w-full flex justify-between items-center text-left gap-4">
+                        <span class="serif text-lg md:text-2xl text-dusk-900 hover:text-dusk-500 transition-colors" x-text="faq.q"></span>
+                        <span class="text-sm font-light flex-shrink-0 text-dusk-500" x-text="openFaq === idx ? '—' : '+'"></span>
+                    </button>
+                    <div x-show="openFaq === idx" x-collapse x-transition class="pt-4 text-dusk-700/70 font-light text-sm md:text-base leading-relaxed" x-text="faq.a"></div>
+                </div>
+            </template>
+        </div>
+    </section>
+
+    <!-- ================= RSVP ================= -->
+    <section id="rsvp" class="py-32 dusk-sky text-blush-50 text-center px-6">
+        <div class="max-w-3xl mx-auto space-y-8">
+            <span class="text-[10px] uppercase tracking-[0.5em] text-gold-400 font-bold block">Final Step</span>
+            <h2 class="serif text-6xl sm:text-7xl md:text-8xl italic">Join the Celebration</h2>
+            <p class="text-blush-100/70 font-light max-w-md mx-auto">Please let us know if we can expect you by <span class="text-white font-medium" x-text="config.rsvpDeadline"></span>.</p>
+
+            <div class="pt-4">
+                <a href="rsvp.html" class="inline-block bg-blush-50 text-dusk-900 px-14 py-5 text-xs uppercase tracking-[0.3em] font-semibold hover:bg-gold-400 hover:text-dusk-900 transition-all">
+                    Open RSVP Form
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-12 md:py-20 text-center text-dusk-400 text-[9px] md:text-[10px] uppercase tracking-[0.4em] px-6">
+        <p x-text="'The Wedding of ' + config.groomFirstName + ' & ' + config.brideFirstName"></p>
+        <p class="mt-2 opacity-60" x-text="config.hashtag"></p>
+        <p class="mt-2 opacity-40">&copy; 2026. All Rights Reserved.</p>
+    </footer>
+
+    <!-- ================= ALPINE JS LOGIC ================= -->
+    <script>
+        function editorialTheme() {
+            return {
+                scrolled: false,
+                mobileMenu: false,
+                openFaq: null,
+                timeLeft: { days: 0, hours: 0, minutes: 0, seconds: 0 },
+
+                config: {
+                    groomFirstName: "Alex",
+                    brideFirstName: "Jordan",
+                    groomInitials: "A",
+                    brideInitials: "J",
+                    fullDate: "October 31, 2026",
+                    targetDateISO: "2026-10-31T15:00:00",
+                    cityState: "New York, NY",
+                    storyText1: "Our paths crossed in the quiet corner of a busy downtown gallery. What started as an accidental conversation about a modernist painting turned into a four-hour coffee date.",
+                    storyText2: "Five years, three apartments, and countless sunsets later, we are making our ultimate commitment. We built our relationship on intentionality, deep laughs, and a shared love for the quiet moments.",
+                    churchName: "St. Patrick's Old Cathedral",
+                    churchAddress: "263 Mulberry St, New York, NY 10012",
+                    churchTime: "Ceremony at 3:00 PM",
+                    churchMap: "https://maps.google.com",
+                    venueName: "The Glasshouse Loft",
+                    venueAddress: "545 W 25th St, New York, NY 10001",
+                    venueTime: "Cocktails & Reception at 5:30 PM",
+                    venueMap: "https://maps.google.com",
+                    gcashNumber: "0917 555 0192",
+                    gcashName: "Jordan Smith",
+                    rsvpDeadline: "September 15, 2026",
+                    rsvpFormUrl: "https://docs.google.com/forms/",
+                    hashtag: "#AlexAndJordan2026",
+                    livestreamUrl: "https://youtube.com",
+                    airport: "LaGuardia Airport (LGA) — 25 min from both venues",
+                    travelIntro: "We've held small room blocks at three hotels near the ceremony and reception, all within a short cab ride of each other.",
+                    groomParents: "Jonathan Henderson <br> Margaret Henderson",
+                    brideParents: "Robert Smith <br> Eleanor Smith",
+                    principalSponsors: "Dr. Aris Thorne & Mrs. Clara Thorne <br> Mr. Vance Sterling & Hon. Diane Sterling <br> Atty. Marcus Brody & Dr. Evelyn Brody",
+                    moh: "Valerie Smith",
+                    bestMan: "Christopher Henderson",
+                    weddingPartyList: "Liam Thorne <br> Maya Lin <br> Noah Sterling <br> Chloe Bennett"
+                },
+
+                dayTimeline: [
+                    { time: "2:15", title: "Guest Arrival", detail: "Doors open at St. Patrick's Old Cathedral. Please be seated by 2:45." },
+                    { time: "3:00", title: "Ceremony", detail: "The exchange of vows begins promptly at 3:00 PM." },
+                    { time: "4:00", title: "Photos", detail: "Family and wedding party portraits on the cathedral steps." },
+                    { time: "5:30", title: "Cocktail Hour", detail: "Doors open at The Glasshouse Loft for drinks and hors d'oeuvres." },
+                    { time: "6:30", title: "Reception", detail: "Dinner service begins, followed by speeches and toasts." },
+                    { time: "8:00", title: "First Dance", detail: "The newlyweds take the floor, and dancing continues into the night." },
+                    { time: "11:00", title: "Send-Off", detail: "A sparkler send-off closes out the celebration." }
+                ],
+
+                hotels: [
+                    { tag: "5 min from ceremony", name: "The Nolita House", detail: "Boutique rooms two blocks from the cathedral. Room block code: HENDERSON26.", link: "https://www.google.com/maps/search/hotels+near+nolita+new+york" },
+                    { tag: "8 min from reception", name: "Chelsea Row Hotel", detail: "Closest option to The Glasshouse Loft, with a discounted group rate through October.", link: "https://www.google.com/maps/search/hotels+near+chelsea+new+york" },
+                    { tag: "Budget friendly", name: "Herald Square Inn", detail: "A short cab or subway ride from both venues, with easy access to Penn Station.", link: "https://www.google.com/maps/search/hotels+near+herald+square+new+york" }
+                ],
+
+                faqs: [
+                    { q: "Can I bring a plus one?", a: "Due to the intimate layout of our venue, we are only able to accommodate the guests specifically named on your formal digital envelope." },
+                    { q: "Are children allowed?", a: "While we adore your little ones, we have chosen to make our special day an adults-only occasion so everyone can relax and celebrate." },
+                    { q: "Is there parking at the venue?", a: "Yes, complimentary valet parking will be provided at the entrance of the reception venue beginning at 5:00 PM." },
+                    { q: "What if I can't make it to the ceremony?", a: "No problem at all — you're welcome to join us for cocktails and the reception starting at 5:30 PM, or watch the ceremony on our livestream." },
+                    { q: "Is there a color I should avoid wearing?", a: "We only ask that you leave the deep rose and burgundy tones to the bride so the palette stays consistent in photos." }
+                ],
+
+                init() {
+                    window.addEventListener('scroll', () => { this.scrolled = window.scrollY > 50; });
+                    this.runTimer();
+                    setInterval(() => this.runTimer(), 1000);
+                },
+
+                runTimer() {
+                    const countTo = new Date(this.config.targetDateISO).getTime();
+                    const now = new Date().getTime();
+                    const diff = countTo - now;
+                    if (diff > 0) {
+                        this.timeLeft.days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                        this.timeLeft.hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                        this.timeLeft.minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                        this.timeLeft.seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                    } else {
+                        this.timeLeft = { days: 0, hours: 0, minutes: 0, seconds: 0 };
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
