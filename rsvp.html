@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSVP — Alex & Jordan</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        blush: {
+                            50: '#FEFAF8',
+                            100: '#FBF0EC',
+                            200: '#F4DEDA',
+                            300: '#E9C6C4',
+                        },
+                        dusk: {
+                            50:  '#F8EDEF',
+                            100: '#EFD9DD',
+                            200: '#DDB3BB',
+                            300: '#C98D99',
+                            400: '#B97A82',
+                            500: '#9C5B6C',
+                            600: '#7D4457',
+                            700: '#5B3A52',
+                            800: '#3D2A3C',
+                            900: '#2B2033',
+                        },
+                        gold: {
+                            300: '#E6D3A8',
+                            400: '#D8BE93',
+                            500: '#C9A876',
+                            600: '#AD8A57',
+                        },
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Jost"', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        [x-cloak] { display: none !important; }
+        :root {
+            --bg: #FEFAF8;
+            --text: #3D2A3C;
+            --accent: #9C5B6C;
+        }
+        body {
+            font-family: 'Jost', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+        .serif { font-family: 'Cormorant Garamond', serif; }
+
+        ::selection { background: #DDB3BB; color: #2B2033; }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-bottom-color: var(--accent) !important;
+        }
+
+        a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+            outline: 2px solid #9C5B6C;
+            outline-offset: 3px;
+        }
+
+        .fade-in { animation: fadeIn 1s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Same dusk-sky gradient signature from the main site, used here as a
+           quiet ambient wash rather than a full section, so the two pages
+           feel like one piece. */
+        .dusk-wash {
+            background: radial-gradient(120% 90% at 50% -10%, rgba(185,122,130,0.16) 0%, rgba(185,122,130,0) 55%),
+                        radial-gradient(100% 80% at 90% 110%, rgba(201,168,118,0.12) 0%, rgba(201,168,118,0) 60%);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .fade-in { animation: none; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6 dusk-wash" x-data="rsvpHandler()">
+
+    <!-- BACKGROUND INITIALS (FADED) -->
+    <div class="fixed inset-0 flex items-center justify-center pointer-events-none opacity-[0.04] overflow-hidden">
+        <h1 class="serif text-[40rem] select-none text-dusk-800">A&J</h1>
+    </div>
+
+    <!-- MAIN RSVP CARD -->
+    <div class="relative w-full max-w-2xl bg-blush-50 shadow-[0_20px_60px_rgba(93,58,82,0.12)] border border-blush-200 p-8 md:p-16 fade-in">
+
+        <!-- HEADER -->
+        <div class="text-center mb-12 space-y-4">
+            <a href="index.html" class="text-[10px] uppercase tracking-[0.4em] text-dusk-400 hover:text-dusk-600 transition-colors">← Back to Site</a>
+            <h1 class="serif text-5xl md:text-6xl italic text-dusk-900">Response</h1>
+            <p class="text-[10px] uppercase tracking-[0.3em] text-dusk-500">Kindly reply by September 15, 2026</p>
+        </div>
+
+        <!-- FORM CONTENT -->
+        <div x-show="!submitted">
+            <form @submit.prevent="submitForm" class="space-y-10">
+
+                <!-- ATTENDANCE TOGGLE -->
+                <div class="flex flex-col items-center gap-6">
+                    <p class="serif text-2xl italic text-dusk-800">Will you join the celebration?</p>
+                    <div class="flex gap-4 w-full sm:w-auto">
+                        <button type="button"
+                                @click="form.status = 'Attending'"
+                                :class="form.status === 'Attending' ? 'bg-dusk-600 text-blush-50 border-dusk-600' : 'bg-transparent text-dusk-400 border-blush-200'"
+                                class="flex-1 sm:w-32 py-3 border text-[10px] uppercase tracking-widest font-bold transition-all">
+                            Joining
+                        </button>
+                        <button type="button"
+                                @click="form.status = 'Declining'"
+                                :class="form.status === 'Declining' ? 'bg-dusk-900 text-blush-50 border-dusk-900' : 'bg-transparent text-dusk-400 border-blush-200'"
+                                class="flex-1 sm:w-32 py-3 border text-[10px] uppercase tracking-widest font-bold transition-all">
+                            Regretfully
+                        </button>
+                    </div>
+                </div>
+
+                <div x-show="form.status !== ''" x-transition.opacity.duration.500ms class="space-y-12">
+
+                    <!-- NAME INPUT -->
+                    <div class="relative">
+                        <label class="text-[9px] uppercase tracking-widest text-dusk-400 block mb-2">Guest Full Name(s)</label>
+                        <input type="text" x-model="form.names" required
+                               class="w-full bg-transparent border-b border-blush-200 py-2 serif text-2xl italic text-dusk-900 placeholder:text-blush-200"
+                               placeholder="e.g. Mr. and Mrs. Smith">
+                    </div>
+
+                    <!-- CONDITIONAL ATTENDING FIELDS -->
+                    <template x-if="form.status === 'Attending'">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                            <div class="relative">
+                                <label class="text-[9px] uppercase tracking-widest text-dusk-400 block mb-2">Number of Guests</label>
+                                <input type="number" x-model="form.count" min="1" max="10"
+                                       class="w-full bg-transparent border-b border-blush-200 py-2 serif text-2xl text-dusk-900">
+                            </div>
+                            <div class="relative">
+                                <label class="text-[9px] uppercase tracking-widest text-dusk-400 block mb-2">Dietary Restrictions</label>
+                                <input type="text" x-model="form.diet"
+                                       class="w-full bg-transparent border-b border-blush-200 py-2 serif text-2xl italic text-dusk-900 placeholder:text-blush-200"
+                                       placeholder="e.g. Vegan, Nut Allergy">
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- MESSAGE -->
+                    <div class="relative">
+                        <label class="text-[9px] uppercase tracking-widest text-dusk-400 block mb-2">A message for the couple (Optional)</label>
+                        <textarea x-model="form.message" rows="2"
+                                  class="w-full bg-transparent border-b border-blush-200 py-2 serif text-2xl italic text-dusk-900 placeholder:text-blush-200"
+                                  placeholder="Write something..."></textarea>
+                    </div>
+
+                    <!-- SUBMIT BUTTON -->
+                    <div class="pt-6">
+                        <button type="submit"
+                                :disabled="loading"
+                                class="w-full bg-dusk-900 text-blush-50 py-5 text-[10px] uppercase tracking-[0.4em] font-bold hover:bg-dusk-600 transition-all flex justify-center items-center gap-3 disabled:opacity-60">
+                            <span x-show="!loading">Send Response</span>
+                            <span x-show="loading" class="animate-pulse">Processing...</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- SUCCESS MESSAGE -->
+        <div x-show="submitted" x-cloak x-transition.duration.500ms class="text-center py-20 space-y-6">
+            <div class="w-16 h-16 bg-blush-100 text-dusk-600 rounded-full flex items-center justify-center mx-auto mb-8">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h2 class="serif text-4xl italic text-dusk-900">Thank You, <span x-text="form.names"></span></h2>
+            <p class="text-dusk-600/80 font-light text-sm max-w-xs mx-auto leading-relaxed">
+                Your response has been recorded. We look forward to seeing you in New York.
+            </p>
+            <div class="pt-8">
+                <a href="index.html" class="text-[10px] uppercase tracking-widest text-dusk-700 border-b border-blush-200 pb-1 hover:border-dusk-500 transition-all">Back to Home</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function rsvpHandler() {
+            return {
+                loading: false,
+                submitted: false,
+                form: {
+                    status: '',
+                    names: '',
+                    count: 1,
+                    diet: '',
+                    message: ''
+                },
+                submitForm() {
+                    this.loading = true;
+
+                    // SIMULATION: In a real app, you would use fetch() to send this data
+                    // to Google Sheets, Formspree, or your backend.
+                    console.log("Form Data Submitted:", this.form);
+
+                    setTimeout(() => {
+                        this.loading = false;
+                        this.submitted = true;
+                    }, 2000);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
